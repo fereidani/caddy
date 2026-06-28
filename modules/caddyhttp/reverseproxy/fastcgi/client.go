@@ -339,13 +339,17 @@ func (c *client) PostFile(p map[string]string, data url.Values, file map[string]
 		if e != nil {
 			return nil, e
 		}
-		defer fd.Close()
 
 		part, e := writer.CreateFormFile(key, filepath.Base(val))
 		if e != nil {
+			fd.Close()
 			return nil, e
 		}
+
 		_, err = io.Copy(part, fd)
+		// close the handle now instead of deferring, otherwise one
+		// descriptor per file stays open until this function returns
+		fd.Close()
 		if err != nil {
 			return resp, err
 		}
