@@ -296,6 +296,7 @@ func downloadBuild(qs url.Values) (*http.Response, error) {
 			} `json:"error"`
 		}
 		err2 := json.NewDecoder(resp.Body).Decode(&details)
+		resp.Body.Close()
 		if err2 != nil {
 			return nil, fmt.Errorf("download and error decoding failed: HTTP %d: %v", resp.StatusCode, err2)
 		}

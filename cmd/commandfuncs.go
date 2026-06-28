@@ -107,6 +107,7 @@ func cmdStart(fl Flags) (int, error) {
 	expect := make([]byte, 32)
 	_, err = rand.Read(expect)
 	if err != nil {
+		stdinPipe.Close()
 		return caddy.ExitCodeFailedStartup,
 			fmt.Errorf("generating random confirmation bytes: %v", err)
 	}
@@ -312,6 +313,7 @@ func cmdRun(fl Flags) (int, error) {
 		}
 		_, err = conn.Write(confirmationBytes)
 		if err != nil {
+			conn.Close()
 			return caddy.ExitCodeFailedStartup,
 				fmt.Errorf("writing confirmation bytes to %s: %v", pingbackFlag, err)
 		}
@@ -844,6 +846,7 @@ func AdminAPIRequest(adminAddr, method, uri string, headers http.Header, body io
 	// if it didn't work, let the user know
 	if resp.StatusCode >= 400 {
 		respBody, err := io.ReadAll(io.LimitReader(resp.Body, 1024*1024*2))
+		resp.Body.Close()
 		if err != nil {
 			return nil, fmt.Errorf("HTTP %d: reading error message: %v", resp.StatusCode, err)
 		}
